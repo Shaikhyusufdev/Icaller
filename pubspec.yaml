@@ -14,6 +14,8 @@ dependencies:
   # Firebase (Spark free plan)
   firebase_core: ^4.13.0
   cloud_firestore: ^6.8.0
+  firebase_messaging: ^16.0.0
+  http: ^1.2.2
 
   # WebRTC & Permissions
   flutter_webrtc: ^1.6.0

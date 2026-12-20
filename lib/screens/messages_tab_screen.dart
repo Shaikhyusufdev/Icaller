@@ -1,8 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import '../services/messaging_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_page_route.dart';
-import 'message_demo_screen.dart';
+import 'chat_screen.dart';
 
 /// Tab 3: Frosted Glass Messages list (saved contacts -> demo chat screen).
 class MessagesTabScreen extends StatelessWidget {
@@ -117,38 +118,21 @@ class MessagesTabScreen extends StatelessWidget {
                                   fontSize: 15,
                                 ),
                               ),
-                              subtitle: const Text(
-                                'Tap to open demo chat',
-                                style: TextStyle(
-                                  color: AppTheme.textMuted,
-                                  fontSize: 12.5,
-                                ),
+                              subtitle: _ChatSubtitle(
+                                chatId: MessagingService.chatId(
+                                    myId, docs[index].id),
                               ),
-                              trailing: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 4),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.14),
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(
-                                    color: Colors.white.withValues(alpha: 0.24),
-                                  ),
-                                ),
-                                child: const Text(
-                                  'Demo',
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.white,
-                                  ),
-                                ),
+                              trailing: _UnreadBadge(
+                                chatId: MessagingService.chatId(
+                                    myId, docs[index].id),
+                                myId: myId,
                               ),
                               onTap: () {
                                 final doc = docs[index];
                                 final phone = data['phone'] as String? ?? '';
                                 Navigator.of(context).push(
                                   AppPageRoute(
-                                    page: MessageDemoScreen(
+                                    page: ChatScreen(
                                       contactName: displayName,
                                       contactUsername: username,
                                       myId: myId,
@@ -169,6 +153,66 @@ class MessagesTabScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Last message preview line under the contact name.
+class _ChatSubtitle extends StatelessWidget {
+  final String chatId;
+  const _ChatSubtitle({required this.chatId});
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+      stream: MessagingService.instance.chatDocStream(chatId),
+      builder: (context, snap) {
+        final last = snap.data?.data()?['lastMessage'] as String?;
+        return Text(
+          (last == null || last.isEmpty) ? 'Tap to start chatting' : last,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            color: AppTheme.textMuted,
+            fontSize: 12.5,
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Unread count bubble on the right side of the contact row.
+class _UnreadBadge extends StatelessWidget {
+  final String chatId;
+  final String myId;
+  const _UnreadBadge({required this.chatId, required this.myId});
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+      stream: MessagingService.instance.chatDocStream(chatId),
+      builder: (context, snap) {
+        final unreadMap = snap.data?.data()?['unread'];
+        final unread = unreadMap is Map ? (unreadMap[myId] ?? 0) : 0;
+        final count = unread is num ? unread.toInt() : 0;
+        if (count <= 0) return const SizedBox.shrink();
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+          decoration: BoxDecoration(
+            color: const Color(0xFF0EA5E9),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Text(
+            count > 99 ? '99+' : '$count',
+            style: const TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w700,
+              color: Colors.white,
+            ),
+          ),
+        );
+      },
     );
   }
 }

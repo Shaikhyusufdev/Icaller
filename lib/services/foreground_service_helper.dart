@@ -26,6 +26,16 @@ class ForegroundServiceHelper {
     );
   }
 
+  /// FCM push replaces the always-on service, so stop it (removes the
+  /// permanent "app is running" notification, also on already-installed apps).
+  static Future<void> stopIfRunning() async {
+    try {
+      if (await FlutterForegroundTask.isRunningService) {
+        await FlutterForegroundTask.stopService();
+      }
+    } catch (_) {}
+  }
+
   static Future<void> startIfNeeded() async {
     final isRunning = await FlutterForegroundTask.isRunningService;
     if (isRunning) return;

@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import '../config/app_config.dart';
+import 'push_service.dart';
 
 class SignalingService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
@@ -84,6 +85,9 @@ class SignalingService {
       'createdAt': FieldValue.serverTimestamp(),
       'createdAtMs': DateTime.now().millisecondsSinceEpoch,
     });
+
+    // FCM push: callee's phone rings even if app is closed / phone rebooted
+    unawaited(PushService.sendCallPush(callRef.id));
 
     // Listen for callee answer
     _callDocSub = callRef.snapshots().listen((snapshot) async {
@@ -220,6 +224,7 @@ class SignalingService {
           .collection('calls')
           .doc(callId)
           .update({'status': 'ended'});
+      unawaited(PushService.sendCallCancel(callId));
     } catch (e) {
       debugPrint('endCall error: $e');
     }
@@ -231,6 +236,7 @@ class SignalingService {
           .collection('calls')
           .doc(callId)
           .update({'status': 'missed'});
+      unawaited(PushService.sendCallCancel(callId));
     } catch (e) {
       debugPrint('markMissed error: $e');
     }

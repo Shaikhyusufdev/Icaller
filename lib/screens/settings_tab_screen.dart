@@ -5,6 +5,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import '../config/app_config.dart';
 import '../services/prefs_service.dart';
+import '../services/push_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/animated_press_button.dart';
 import '../widgets/app_page_route.dart';
@@ -297,6 +298,7 @@ class _SettingsTabScreenState extends State<SettingsTabScreen> {
 
     if (confirm != true) return;
     await _previewPlayer.stop();
+    await PushService.clearToken(widget.myId);
     await PrefsService.clearUserProfile();
     if (!mounted) return;
     Navigator.of(context).pushAndRemoveUntil(

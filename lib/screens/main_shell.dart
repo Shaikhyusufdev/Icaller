@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../main.dart';
 import '../services/foreground_service_helper.dart';
+import '../services/notification_helper.dart';
+import '../services/push_service.dart';
 import '../services/prefs_service.dart';
 import '../services/signaling_service.dart';
 import '../theme/app_theme.dart';
@@ -60,8 +62,17 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
 
   Future<void> _bootstrap() async {
     await _loadProfile();
-    await ForegroundServiceHelper.startIfNeeded();
+    // FCM push replaces the always-on foreground service
+    await ForegroundServiceHelper.stopIfRunning();
+    await PushService.registerToken(_myId);
     _listenIncoming();
+
+    // App was opened by tapping a message notification (cold start)
+    final pending = NotificationHelper.pendingLaunchPayload;
+    NotificationHelper.pendingLaunchPayload = null;
+    if (pending != null && pending['type'] == 'message') {
+      openChatFromPayload(pending);
+    }
   }
 
   void _listenIncoming() {

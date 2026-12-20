@@ -15,7 +15,15 @@ class NotificationHelper {
   static const String channelName = 'Incoming Calls';
   static const String channelDesc = 'Full-screen incoming call alerts with ringtone';
 
+  // Message notifications (own channel + own tone: res/raw/message_tone.wav)
+  static const String messageChannelId = 'icaller_nox_messages_v1';
+  static const String messageChannelName = 'Messages';
+  static const String messageChannelDesc = 'New message alerts';
+
   static void Function(Map<String, dynamic> payload)? onNotificationTap;
+
+  /// Payload of the notification that launched the app (cold start), if any.
+  static Map<String, dynamic>? pendingLaunchPayload;
 
   static Future<void> init({bool requestPermission = false}) async {
     const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
@@ -48,6 +56,18 @@ class NotificationHelper {
           playSound: true,
           sound: RawResourceAndroidNotificationSound('ringtone'),
           audioAttributesUsage: AudioAttributesUsage.notificationRingtone,
+          enableVibration: true,
+        ),
+      );
+
+      await androidPlugin.createNotificationChannel(
+        const AndroidNotificationChannel(
+          messageChannelId,
+          messageChannelName,
+          description: messageChannelDesc,
+          importance: Importance.high,
+          playSound: true,
+          sound: RawResourceAndroidNotificationSound('message_tone'),
           enableVibration: true,
         ),
       );
@@ -104,5 +124,67 @@ class NotificationHelper {
 
   static Future<void> cancelIncomingCallNotification() async {
     await _plugin.cancel(id: incomingCallNotificationId);
+  }
+
+  static int _messageNotificationId(String chatId) =>
+      2000 + (chatId.hashCode & 0xFFFFF);
+
+  static Future<void> showMessageNotification({
+    required String chatId,
+    required String fromId,
+    required String fromName,
+    required String text,
+  }) async {
+    final androidDetails = AndroidNotificationDetails(
+      messageChannelId,
+      messageChannelName,
+      channelDescription: messageChannelDesc,
+      importance: Importance.high,
+      priority: Priority.high,
+      category: AndroidNotificationCategory.message,
+      playSound: true,
+      sound: const RawResourceAndroidNotificationSound('message_tone'),
+      styleInformation: BigTextStyleInformation(text),
+      color: const Color(0xFF38BDF8),
+    );
+
+    await _plugin.show(
+      id: _messageNotificationId(chatId),
+      title: fromName,
+      body: text,
+      notificationDetails: NotificationDetails(android: androidDetails),
+      payload: jsonEncode({
+        'type': 'message',
+        'chatId': chatId,
+        'otherId': fromId,
+        'otherName': fromName,
+      }),
+    );
+  }
+
+  static Future<void> cancelMessageNotification(String chatId) async {
+    await _plugin.cancel(id: _messageNotificationId(chatId));
+  }
+
+  /// Call once after init() on app start: remembers which notification
+  /// (if any) launched the app from a closed state.
+  static Future<void> captureLaunchPayload() async {
+    try {
+      final details = await _plugin.getNotificationAppLaunchDetails();
+      if (details?.didNotificationLaunchApp == true) {
+        final raw = details?.notificationResponse?.payload;
+        if (raw != null && raw.isNotEmpty) {
+          pendingLaunchPayload = jsonDecode(raw) as Map<String, dynamic>;
+        }
+      }
+    } catch (e) {
+      debugPrint('captureLaunchPayload error: $e');
+    }
+  }
+
+  static Future<void> requestFullScreenIntent() async {
+    final androidPlugin = _plugin.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+    await androidPlugin?.requestFullScreenIntentPermission();
   }
 }

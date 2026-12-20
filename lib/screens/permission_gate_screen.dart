@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
+import '../services/notification_helper.dart';
 import '../services/prefs_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/animated_press_button.dart';
@@ -85,6 +86,11 @@ class _PermissionGateScreenState extends State<PermissionGateScreen>
     if (!_batteryGranted) {
       await Permission.ignoreBatteryOptimizations.request();
     }
+
+    // Android 14+: needed so incoming call opens full screen on locked phone
+    try {
+      await NotificationHelper.requestFullScreenIntent();
+    } catch (_) {}
 
     await _checkPermissions();
 

@@ -37,6 +37,16 @@ class AppConfig {
     return {'iceServers': servers};
   }
 
+  // ---------------------------------------------------------------------------
+  // Push server (Vercel, free) - see push-server/README.md
+  // Fill these locally. Do NOT commit real values to GitHub.
+  // ---------------------------------------------------------------------------
+  static const String pushApiUrl = 'ENTER_PUSH_URL_HERE';
+  static const String pushApiSecret = 'ENTER_PUSH_SECRET_HERE';
+
+  static bool get hasPushConfig =>
+      !pushApiUrl.startsWith('ENTER_') && !pushApiSecret.startsWith('ENTER_');
+
   /// Ringtone asset path (place a short <1 MB MP3 at assets/sounds/ringtone.mp3).
   static const String ringtoneAsset = 'sounds/ringtone.mp3';
 

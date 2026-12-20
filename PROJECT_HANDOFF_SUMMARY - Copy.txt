@@ -1,0 +1,121 @@
+================================================================================
+ICALLER NOX - FULL PROJECT SUMMARY & HANDOFF (UPDATED)
+================================================================================
+Workspace Path: D:\download 2\UNIGRAM\Icaller
+App Name: Icaller nox
+Package / Application ID: com.icallernox.icaller_nox
+Target Platform: Android (tested on moto g54 5G, Android 15)
+Budget: Rs 0 (Firebase Spark free plan only, NO Blaze, NO Cloud Functions, NO FCM)
+User Language: Hinglish (Hindi in Roman script), short step-by-step replies.
+
+--------------------------------------------------------------------------------
+1. BUILD FIXES COMPLETED
+--------------------------------------------------------------------------------
+- Gradle wrapper upgraded to gradle-8.14-all.zip
+- AGP upgraded to 8.11.1, Kotlin upgraded to 2.2.20
+- android/gradle.properties updated to:
+  * org.gradle.jvmargs=-Xmx2G -XX:MaxMetaspaceSize=512m -XX:+HeapDumpOnOutOfMemoryError
+  * org.gradle.daemon=false
+  * kotlin.incremental=false (fixes D: vs C: root crash)
+- Removed invalid res/raw/README.txt
+- Renamed ringtone.mp3.mp3 -> ringtone.mp3 and copied to both:
+  * android/app/src/main/res/raw/ringtone.mp3
+  * assets/sounds/ringtone.mp3
+- Generated mipmap-mdpi..xxxhdpi/ic_launcher.png icons
+
+--------------------------------------------------------------------------------
+2. EXPOKIT-STYLE REDESIGN (100% COMPLETED)
+--------------------------------------------------------------------------------
+Theme & Widgets:
+- lib/theme/app_theme.dart
+  * Zinc Obsidian dark palette (#09090B bg, #141419 card, #27272A border)
+  * Sky Blue (#0EA5E9) + Indigo (#6366F1) accent gradient
+  * Radius scale (10 / 16 / 22), glassCard helper, GradientAvatar
+- lib/widgets/animated_press_button.dart
+  * Tactile spring scale-down button, glow shift, haptic feedback, loading switcher
+- lib/widgets/app_page_route.dart
+  * Smooth slide + fade + subtle scale route transition across all screens
+
+Screens Updated:
+- lib/main.dart
+  * Notification tap routes using AppPageRoute
+- lib/screens/user_setup_screen.dart
+  * Strict 10-digit phone input (digitsOnly + LengthLimitingTextInputFormatter(10))
+  * Animated 0/10 counter & green glow when complete
+  * Typing pulse + debounced live Firestore username check (spinner / check / x)
+  * Animated relative username suggestion chips (_01, _nox, 99, i_) when taken
+  * Transitions to HomeScreen using AppPageRoute
+- lib/screens/home_screen.dart
+  * Ambient glow orbs + header slide/fade entrance animation
+  * Animated search bar (typing pulse, AnimatedSwitcher clear button, loading arrow)
+  * AnimatedSize + AnimatedSwitcher search result card with tactile Save & Call buttons
+  * Staggered scale-in Recent Calls strip & slide-in Saved Contacts cards
+  * Animated bottom sheet with Audio/Video AnimatedPressButton tiles
+  * Uses AppPageRoute for Incoming & Outgoing call transitions
+- lib/screens/incoming_call_screen.dart
+  * ExpoKit dark gradient + pulsing radar rings + bouncing Accept button
+  * Tactile circular AnimatedPressButton for Accept & Decline
+  * Uses AppPageRoute to transition to CallScreen on Accept
+- lib/screens/call_screen.dart
+  * ExpoKit dark gradient audio/waiting view + pulsing avatar orb
+  * Tactile AnimatedPressButton for Camera Switch & End Call
+  * Spring-scale + haptic _ControlIcon buttons (Mic, Speaker, Camera)
+
+--------------------------------------------------------------------------------
+3. COMPLETE FOLDER STRUCTURE
+--------------------------------------------------------------------------------
+D:\download 2\UNIGRAM\Icaller\
+|-- analysis_options.yaml
+|-- pubspec.yaml
+|-- PROJECT_HANDOFF_SUMMARY.txt
+|-- assets\
+|   `-- sounds\
+|       `-- ringtone.mp3
+|-- android\
+|   |-- build.gradle.kts
+|   |-- gradle.properties
+|   |-- local.properties
+|   |-- settings.gradle.kts
+|   |-- gradle\wrapper\
+|   |   `-- gradle-wrapper.properties
+|   `-- app\
+|       |-- build.gradle.kts
+|       |-- google-services.json
+|       `-- src\main\
+|           |-- AndroidManifest.xml
+|           |-- kotlin\com\icallernox\icaller_nox\
+|           |   `-- MainActivity.kt
+|           `-- res\
+|               |-- drawable\launch_background.xml
+|               |-- mipmap-mdpi..xxxhdpi\ic_launcher.png
+|               |-- raw\ringtone.mp3
+|               `-- values\styles.xml
+`-- lib\
+    |-- main.dart
+    |-- firebase_options.dart
+    |-- config\
+    |   `-- app_config.dart
+    |-- theme\
+    |   `-- app_theme.dart
+    |-- widgets\
+    |   |-- animated_press_button.dart
+    |   `-- app_page_route.dart
+    |-- services\
+    |   |-- prefs_service.dart
+    |   |-- notification_helper.dart
+    |   |-- signaling_service.dart
+    |   |-- background_task_handler.dart
+    |   `-- foreground_service_helper.dart
+    `-- screens\
+        |-- user_setup_screen.dart
+        |-- home_screen.dart
+        |-- incoming_call_screen.dart
+        `-- call_screen.dart
+
+--------------------------------------------------------------------------------
+4. REMAINING CONFIG PLACEHOLDERS (IF NOT ALREADY FILLED)
+--------------------------------------------------------------------------------
+- lib/firebase_options.dart (Firebase Android config)
+- android/app/google-services.json (Real Firebase Console file)
+- lib/config/app_config.dart (Optional free TURN server from Metered.ca / Open Relay)
+================================================================================

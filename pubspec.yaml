@@ -1,0 +1,40 @@
+name: icaller_nox
+description: "Icaller nox - Free app-to-app audio & video calling app."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+
+  # Firebase (Spark free plan)
+  firebase_core: ^4.13.0
+  cloud_firestore: ^6.8.0
+
+  # WebRTC & Permissions
+  flutter_webrtc: ^1.6.0
+  permission_handler: 11.3.1
+
+  # Local Storage & Utils
+  shared_preferences: ^2.5.5
+  uuid: ^4.6.0
+
+  # Ringtone & Background Calling
+  audioplayers: ^6.7.1
+  file_picker: ^10.0.0
+  flutter_foreground_task: ^10.0.0
+  flutter_local_notifications: ^20.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/sounds/

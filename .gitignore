@@ -1,0 +1,16 @@
+
+android/app/google-services.json
+lib/firebase_options.dart
+*.jks
+*.keystore
+serviceAccount*.json
+
+/build/
+.dart_tool/
+.idea/
+*.iml
+android/build/
+android/.gradle/
+android/local.properties
+.flutter-plugins-dependencies
+.flutter-plugins

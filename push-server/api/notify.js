@@ -72,6 +72,21 @@ module.exports = async (req, res) => {
         fromName: String(f.displayName || f.username || 'New message'),
         text: String(b.text || '').slice(0, 300),
       };
+    } else if (b.type === 'request') {
+      toId = String(b.toId || '');
+      const fromId = String(b.fromId || '');
+      const reqSnap = await db
+        .collection('users').doc(toId)
+        .collection('requests').doc(fromId).get();
+      if (!reqSnap.exists) return res.status(404).json({ error: 'request not found' });
+      const r = reqSnap.data();
+      ttlMs = 24 * 60 * 60 * 1000;
+      data = {
+        type: 'request',
+        fromId,
+        fromName: String(r.fromDisplayName || r.fromUsername || 'Someone'),
+        reqType: String(r.type || 'save'),
+      };
     } else {
       return res.status(400).json({ error: 'bad type' });
     }

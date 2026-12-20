@@ -41,8 +41,8 @@ class AppConfig {
   // Push server (Vercel, free) - see push-server/README.md
   // Fill these locally. Do NOT commit real values to GitHub.
   // ---------------------------------------------------------------------------
-  static const String pushApiUrl = 'ENTER_PUSH_URL_HERE';
-  static const String pushApiSecret = 'ENTER_PUSH_SECRET_HERE';
+  static const String pushApiUrl = 'https://icaller-push-server.vercel.app/';
+  static const String pushApiSecret = 'icallernoxfirebaseadminsdkxxxxjson';
 
   static bool get hasPushConfig =>
       !pushApiUrl.startsWith('ENTER_') && !pushApiSecret.startsWith('ENTER_');

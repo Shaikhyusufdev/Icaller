@@ -20,6 +20,11 @@ class NotificationHelper {
   static const String messageChannelName = 'Messages';
   static const String messageChannelDesc = 'New message alerts';
 
+  // Contact request notifications (same tone as messages)
+  static const String requestChannelId = 'icaller_nox_requests_v1';
+  static const String requestChannelName = 'Requests';
+  static const String requestChannelDesc = 'New contact / call requests';
+
   static void Function(Map<String, dynamic> payload)? onNotificationTap;
 
   /// Payload of the notification that launched the app (cold start), if any.
@@ -65,6 +70,18 @@ class NotificationHelper {
           messageChannelId,
           messageChannelName,
           description: messageChannelDesc,
+          importance: Importance.high,
+          playSound: true,
+          sound: RawResourceAndroidNotificationSound('message_tone'),
+          enableVibration: true,
+        ),
+      );
+
+      await androidPlugin.createNotificationChannel(
+        const AndroidNotificationChannel(
+          requestChannelId,
+          requestChannelName,
+          description: requestChannelDesc,
           importance: Importance.high,
           playSound: true,
           sound: RawResourceAndroidNotificationSound('message_tone'),
@@ -159,6 +176,38 @@ class NotificationHelper {
         'otherId': fromId,
         'otherName': fromName,
       }),
+    );
+  }
+
+  static Future<void> showRequestNotification({
+    required String fromId,
+    required String fromName,
+    required String requestType, // 'save' | 'call' | 'video'
+  }) async {
+    final body = requestType == 'video'
+        ? '$fromName wants to video call you'
+        : requestType == 'call'
+            ? '$fromName wants to call you'
+            : '$fromName sent you a request';
+
+    const androidDetails = AndroidNotificationDetails(
+      requestChannelId,
+      requestChannelName,
+      channelDescription: requestChannelDesc,
+      importance: Importance.high,
+      priority: Priority.high,
+      category: AndroidNotificationCategory.social,
+      playSound: true,
+      sound: RawResourceAndroidNotificationSound('message_tone'),
+      color: Color(0xFF38BDF8),
+    );
+
+    await _plugin.show(
+      id: 3000 + (fromId.hashCode & 0xFFFFF),
+      title: 'New request',
+      body: body,
+      notificationDetails: const NotificationDetails(android: androidDetails),
+      payload: jsonEncode({'type': 'request', 'otherId': fromId}),
     );
   }
 

@@ -62,6 +62,14 @@ class PushService {
         );
       } else if (type == 'call_cancel') {
         await NotificationHelper.cancelIncomingCallNotification();
+      } else if (type == 'request') {
+        // App open: the glowing Pending Requests bar already shows it.
+        if (!fromBackground) return;
+        await NotificationHelper.showRequestNotification(
+          fromId: d['fromId'] ?? '',
+          fromName: d['fromName'] ?? 'Someone',
+          requestType: d['reqType'] ?? 'save',
+        );
       } else if (type == 'message') {
         final chatId = d['chatId'] ?? '';
         if (!fromBackground && chatId == activeChatId) return;
@@ -146,6 +154,12 @@ class PushService {
 
   static Future<void> sendCallCancel(String callId) =>
       _post({'type': 'call_cancel', 'callId': callId});
+
+  static Future<void> sendRequestPush({
+    required String fromId,
+    required String toId,
+  }) =>
+      _post({'type': 'request', 'fromId': fromId, 'toId': toId});
 
   static Future<void> sendMessagePush({
     required String fromId,

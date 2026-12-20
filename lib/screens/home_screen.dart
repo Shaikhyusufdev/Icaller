@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../services/push_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/animated_press_button.dart';
 import '../widgets/app_page_route.dart';
@@ -149,6 +150,9 @@ class _HomeScreenState extends State<HomeScreen> {
       'customName': customName ?? targetUsername,
       'createdAt': FieldValue.serverTimestamp(),
     });
+
+    // FCM push: "New request from <name>" on the receiver's phone
+    PushService.sendRequestPush(fromId: widget.myId, toId: targetId);
 
     HapticFeedback.lightImpact();
     if (!mounted) return;
@@ -385,8 +389,10 @@ class _HomeScreenState extends State<HomeScreen> {
                                 fontSize: 13.5,
                               ),
                             )
-                          : Row(
+                          : Column(
                               children: [
+                                Row(
+                                  children: [
                                 InitialAvatar(
                                   label: _searchResult!['username'],
                                   size: 42,
@@ -416,24 +422,32 @@ class _HomeScreenState extends State<HomeScreen> {
                                     ],
                                   ),
                                 ),
+                                  ],
+                                ),
+                                const SizedBox(height: 12),
+                                Row(
+                                  children: [
                                 if (!_isAlreadySaved)
-                                  AnimatedPressButton(
-                                    width: 78,
-                                    height: 36,
-                                    radius: 12,
-                                    color: Colors.white,
-                                    onTap: () => _showSendSaveRequestDialog(
-                                        _searchResult!),
-                                    child: const Text(
-                                      'Request',
-                                      style: TextStyle(
-                                        color: Color(0xFF1A2530),
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w700,
+                                  Expanded(
+                                    child: AnimatedPressButton(
+                                      height: 40,
+                                      radius: 12,
+                                      color: Colors.white,
+                                      onTap: () => _showSendSaveRequestDialog(
+                                          _searchResult!),
+                                      child: const Text(
+                                        'Send Request',
+                                        style: TextStyle(
+                                          color: Color(0xFF1A2530),
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w700,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                const SizedBox(width: 6),
+                                  )
+                                else
+                                  const Spacer(),
+                                const SizedBox(width: 10),
                                 QuickActionIconButton(
                                   icon: Icons.call_rounded,
                                   backgroundColor:
@@ -441,7 +455,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   borderColor: AppTheme.voiceGreen
                                       .withValues(alpha: 0.5),
                                   iconColor: AppTheme.voiceGreen,
-                                  size: 36,
+                                  size: 40,
                                   radius: 12,
                                   onTap: () {
                                     if (_isAlreadySaved) {
@@ -458,7 +472,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                     }
                                   },
                                 ),
-                                const SizedBox(width: 6),
+                                const SizedBox(width: 10),
                                 QuickActionIconButton(
                                   icon: Icons.videocam_rounded,
                                   backgroundColor:
@@ -466,7 +480,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   borderColor:
                                       AppTheme.videoBlue.withValues(alpha: 0.5),
                                   iconColor: AppTheme.videoBlue,
-                                  size: 36,
+                                  size: 40,
                                   radius: 12,
                                   onTap: () {
                                     if (_isAlreadySaved) {
@@ -482,6 +496,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                       );
                                     }
                                   },
+                                ),
+                                  ],
                                 ),
                               ],
                             ),

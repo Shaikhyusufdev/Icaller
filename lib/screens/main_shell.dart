@@ -6,6 +6,7 @@ import '../main.dart';
 import '../services/foreground_service_helper.dart';
 import '../services/notification_helper.dart';
 import '../services/push_service.dart';
+import '../services/update_service.dart';
 import '../services/prefs_service.dart';
 import '../services/signaling_service.dart';
 import '../theme/app_theme.dart';
@@ -73,6 +74,9 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     if (pending != null && pending['type'] == 'message') {
       openChatFromPayload(pending);
     }
+
+    // New-version popup (admin panel -> Firestore config/app_update)
+    if (mounted) UpdateService.checkForUpdate(context);
   }
 
   void _listenIncoming() {
